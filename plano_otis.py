@@ -131,11 +131,11 @@ ax.plot(x_der, fondo_max + val_D, marker='o', markersize=7, color='red')
 
 ax.text(x_izq/2, fondo_max - 140, f"B={int(val_B)}", ha='center', fontsize=9, fontweight='bold', color='green')
 ax.text(x_izq + 30, fondo_max/2, f"C={int(val_C)}", va='center', fontsize=9, fontweight='bold', color='#0055cc')
-ax.text(x_izq - 30, fondo_max + val_A/2 + 20, f"A={int(val_A)}", ha='right', fontsize=9, fontweight='bold', color='red')
+ax.text(x_izq - 50, fondo_max + val_A/2 + 40, f"A={int(val_A)}", ha='right', fontsize=9, fontweight='bold', color='red')
 
 ax.text(x_der + val_E/2, fondo_max - 140, f"E={int(val_E)}", ha='center', fontsize=9, fontweight='bold', color='green')
 ax.text(x_der - 30, fondo_max/2, f"F={int(val_F)}", ha='right', fontsize=9, fontweight='bold', color='#0055cc')
-ax.text(x_der + 30, fondo_max + val_D/2 + 20, f"D={int(val_D)}", ha='left', fontsize=9, fontweight='bold', color='red')
+ax.text(x_der + 50, fondo_max + val_D/2 + 40, f"D={int(val_D)}", ha='left', fontsize=9, fontweight='bold', color='red')
 
 ax.set_xlim(-150, ancho_total + 320)
 ax.set_ylim(fondo_max + 240, -140)
