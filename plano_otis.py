@@ -23,10 +23,24 @@ with col_p:
 with col_tol:
     tolerancia = st.number_input("Tolerancia Desplome (± mm)", min_value=5, max_value=50, value=15, step=5)
 
-# Medidas teóricas de referencia (para detectar qué celda se sale de parámetro)
-REF = {"A": 50, "B": 600, "C": 1570, "D": 50, "E": 200, "F": 1570}
+# ==========================================
+# 2. MEDIDAS DE REFERENCIA EDITABLES EN PANTALLA
+# ==========================================
+with st.expander("⚙️ Configurar Medidas de Referencia (A, B, C, D, E, F)", expanded=False):
+    st.caption("Modifica aquí las cotas teóricas de referencia de tu plano:")
+    r1, r2, r3 = st.columns(3)
+    ref_A = r1.number_input("Ref A", value=50, step=5)
+    ref_B = r2.number_input("Ref B", value=600, step=5)
+    ref_C = r3.number_input("Ref C", value=1570, step=5)
 
-# Datos iniciales exactos de tu hoja
+    r4, r5, r6 = st.columns(3)
+    ref_D = r4.number_input("Ref D", value=50, step=5)
+    ref_E = r5.number_input("Ref E", value=200, step=5)
+    ref_F = r6.number_input("Ref F", value=1570, step=5)
+
+REF = {"A": ref_A, "B": ref_B, "C": ref_C, "D": ref_D, "E": ref_E, "F": ref_F}
+
+# Datos iniciales de ejemplo
 datos_ejemplo = {
     5: list((50, 600, 1570, 50, 200, 1570)),
     4: list((60, 590, 1570, 50, 210, 1570)),
@@ -37,13 +51,14 @@ datos_ejemplo = {
 
 filas = []
 for p in range(num_plantas, 0, -1):
-    valores = datos_ejemplo[p] if p in datos_ejemplo else list((50, 600, 1570, 50, 200, 1570))
+    # Si es una planta nueva, usa las medidas de referencia configuradas arriba
+    valores = datos_ejemplo[p] if p in datos_ejemplo else list((ref_A, ref_B, ref_C, ref_D, ref_E, ref_F))
     filas.append([f"P{p}"] + valores)
 
 df_inicial = pd.DataFrame(filas, columns=["Planta", "A", "B", "C", "D", "E", "F"])
 
 # ==========================================
-# 2. TABLA COMPACTA EDITABLE (SIN SCROLL)
+# 3. TABLA COMPACTA EDITABLE (SIN SCROLL)
 # ==========================================
 st.caption("✏️ Toca cualquier número para editarlo:")
 
@@ -52,7 +67,7 @@ df_editado = st.data_editor(
     df_inicial,
     use_container_width=True,
     hide_index=True,
-    height=(num_plantas + 1) * 36 + 8,  # Altura exacta para que no haya scroll vertical
+    height=(num_plantas + 1) * 36 + 8,
     column_config={
         "Planta": st.column_config.TextColumn("Pta", width="small"),
         "A": cfg_col, "B": cfg_col, "C": cfg_col,
@@ -61,7 +76,7 @@ df_editado = st.data_editor(
 )
 
 # ==========================================
-# 3. DETECCIÓN EN ROJO DE MEDIDAS FUERA DE PARÁMETRO
+# 4. DETECCIÓN EN ROJO DE MEDIDAS FUERA DE PARÁMETRO
 # ==========================================
 def resaltar_fuera_parametro(df):
     estilos = pd.DataFrame("", index=df.index, columns=df.columns)
@@ -87,7 +102,7 @@ else:
     st.success(f"✅ Todas las plantas están dentro de tolerancia (±{tolerancia} mm)")
 
 # ==========================================
-# 4. CROQUIS COMPACTO DE LA PLANTA SELECCIONADA
+# 5. CROQUIS COMPACTO DE LA PLANTA SELECCIONADA
 # ==========================================
 planta_sel = st.selectbox("Ver croquis de planta:", df_editado["Planta"].tolist())
 fila = df_editado[df_editado["Planta"] == planta_sel].iloc[0]
@@ -101,21 +116,18 @@ fondo_max = max(val_C, val_F)
 fig, ax = plt.subplots(figsize=(6.5, 4.5))
 muro = 80
 
-# Paredes y canto forjado
 ax.add_patch(patches.Rectangle((-muro, -muro), ancho_total + 2*muro, muro, facecolor='#d9d9d9', edgecolor='black', lw=1.8))
 ax.add_patch(patches.Rectangle((-muro, 0), muro, fondo_max + 220, facecolor='#d9d9d9', edgecolor='black', lw=1.8))
 ax.add_patch(patches.Rectangle((ancho_total, 0), muro, fondo_max + 220, facecolor='#d9d9d9', edgecolor='black', lw=1.8))
 ax.plot([-muro, ancho_total + muro], [fondo_max, fondo_max], color='black', lw=2)
 ax.text(ancho_total + muro + 15, fondo_max, "FORJADO", va='center', fontsize=8.5, fontweight='bold')
 
-# Líneas de plomada
 x_izq, x_der = val_B, val_B + sep_plomadas
 ax.plot([x_izq, x_izq], [0, fondo_max + val_A], color='#0055cc', lw=1.8)
 ax.plot([x_der, x_der], [0, fondo_max + val_D], color='#0055cc', lw=1.8)
 ax.plot(x_izq, fondo_max + val_A, marker='o', markersize=7, color='red')
 ax.plot(x_der, fondo_max + val_D, marker='o', markersize=7, color='red')
 
-# Etiquetas directas B, C, A y E, F, D
 ax.text(x_izq/2, fondo_max - 140, f"B={int(val_B)}", ha='center', fontsize=9, fontweight='bold', color='green')
 ax.text(x_izq + 30, fondo_max/2, f"C={int(val_C)}", va='center', fontsize=9, fontweight='bold', color='#0055cc')
 ax.text(x_izq - 30, fondo_max + val_A/2 + 20, f"A={int(val_A)}", ha='right', fontsize=9, fontweight='bold', color='red')
