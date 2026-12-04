@@ -17,12 +17,11 @@ st.subheader("📐 Control de Plomadas por Planta (OTIS)")
 # ==========================================
 # 1. CONTROLES COMPACTOS EN UNA SOLA FILA
 # ==========================================
-col_p, col_tol = st.columns(2)
+col_p, col_max = st.columns(2)
 with col_p:
     num_plantas = st.number_input("Nº de Plantas", min_value=2, max_value=25, value=5, step=1)
-with col_tol:
-    tolerancia = st.number_input("Tolerancia Desplome (± mm)", min_value=5, max_value=50, value=15, step=5)
-
+with col_max:
+    tol_mas = st.number_input("Tolerancia (+ mm)", min_value=-15, max_value=50, value=15, step=5)
 # ==========================================
 # 2. MEDIDAS DE REFERENCIA EDITABLES EN PANTALLA
 # ==========================================
@@ -83,7 +82,8 @@ def resaltar_fuera_parametro(df):
     hay_fallos = False
     for col in ["A", "B", "C", "D", "E", "F"]:
          # Se activa en rojo SOLO si el valor medido es MENOR que la referencia
-        fuera = df[col] < REF[col]
+        limite_superior = REF[col] + tol_mas
+        fuera = (df[col] < limite_superior)
         if fuera.any():
             hay_fallos = True
         estilos.loc[fuera, col] = "background-color: #ffcccc; color: #990000; font-weight: bold;"
