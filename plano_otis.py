@@ -82,7 +82,8 @@ def resaltar_fuera_parametro(df):
     estilos = pd.DataFrame("", index=df.index, columns=df.columns)
     hay_fallos = False
     for col in ["A", "B", "C", "D", "E", "F"]:
-        fuera = (df[col] - REF[col]).abs() > tolerancia
+         # Se activa en rojo SOLO si el valor medido es MENOR que la referencia
+        fuera = df[col] < REF[col]
         if fuera.any():
             hay_fallos = True
         estilos.loc[fuera, col] = "background-color: #ffcccc; color: #990000; font-weight: bold;"
@@ -91,7 +92,7 @@ def resaltar_fuera_parametro(df):
 estilos_tabla, hay_errores = resaltar_fuera_parametro(df_editado)
 
 if hay_errores:
-    st.error(f"⚠️ Hay cotas en ROJO que superan ±{tolerancia} mm respecto a referencia {list(REF.values())}")
+    st.error(f"⚠️ Hay cotas en ROJO que son MENORES a la referencia mínima {list(REF.values())}")
     st.dataframe(
         df_editado.style.apply(lambda _: estilos_tabla, axis=None),
         use_container_width=True,
@@ -99,7 +100,7 @@ if hay_errores:
         height=(num_plantas + 1) * 36 + 8
     )
 else:
-    st.success(f"✅ Todas las plantas están dentro de tolerancia (±{tolerancia} mm)")
+    st.success(f"✅ Todas las plantas cumplen las medidas mínimas de referencia")
 
 # ==========================================
 # 5. CROQUIS COMPACTO DE LA PLANTA SELECCIONADA
